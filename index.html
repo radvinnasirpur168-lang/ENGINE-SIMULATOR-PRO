@@ -29,18 +29,18 @@ main{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;
 </style>
 </head>
 <body>
-<header class="top"><div class="brand"><div class="mark">E</div><div>ENGINE <span style="color:var(--red)">SIMULATOR</span> PRO</div></div><div class="status"><b>● SYSTEM READY</b> &nbsp; / &nbsp; BUILD 0.1.0</div></header>
+<header class="top"><div class="brand"><div class="mark">E</div><div>ENGINE <span style="color:var(--red)">SIMULATOR</span> PRO</div></div><div class="status"><b>● SYSTEM READY</b> &nbsp; / &nbsp; BUILD 0.1.1</div></header>
 <main>
 <section class="stage">
 <div id="view"></div>
-<div class="overlay stage-title"><div class="eyebrow">LIVE 3D POWERTRAIN</div><h1>INLINE-4 ENGINE</h1><p>DOHC · 16 VALVE · NATURALLY ASPIRATED</p></div>
+<div class="overlay stage-title"><div class="eyebrow">LIVE 3D POWERTRAIN</div><h1>INLINE-4 ENGINE</h1><p>REAL INLINE-4 · MOVING PISTONS · DOHC</p></div>
 <div class="overlay view-actions"><button class="smallbtn" id="resetView">RESET VIEW</button><button class="smallbtn" id="explode">EXPLODE</button></div>
 <div class="overlay hud"><div class="hudbox"><label>CRANK ANGLE</label><strong id="angle">000°</strong></div><div class="hudbox"><label>ENGINE LOAD</label><strong id="load">0%</strong></div><div class="hudbox"><label>COOLANT</label><strong>89<small> °C</small></strong></div></div>
 </section>
 <aside class="side">
 <section class="card engine"><div class="cardhead"><h2>ENGINE TELEMETRY</h2><span class="tag" id="state">STOPPED</span></div><div class="rpmrow"><div class="rpm"><span id="rpm">0000</span><span>RPM</span></div><div style="text-align:right;color:var(--muted);font-size:9px">REDLINE<br><b style="color:var(--red);font-size:14px">7,000</b></div></div><div class="meter"><i id="meter"></i></div><div class="scale"><span>0</span><span>2K</span><span>4K</span><span>6K</span><span>7K</span></div></section>
 <section class="card"><div class="cardhead"><h2>IGNITION & CONTROL</h2><span class="tag">ECU</span></div><div class="controls"><button class="btn primary" id="ignition">▶ START ENGINE</button><button class="btn" id="sound">♪ SOUND OFF</button><button class="btn wide" id="assemble">ASSEMBLY MODE: OFF</button></div></section>
-<section class="card"><div class="cardhead"><h2>THROTTLE INPUT</h2><span class="tag">MANUAL</span></div><div class="throttlewrap"><div class="throttle" id="throttle"><div class="throttle-fill" id="throttleFill"></div><div class="throttle-knob" id="throttleKnob"></div></div><div class="throttle-copy"><strong id="throttlePct">0%</strong><p>Drag the slider upward to open the throttle. Release to hold the current input.</p></div></div></section>
+<section class="card"><div class="cardhead"><h2>THROTTLE INPUT</h2><span class="tag">MANUAL</span></div><div class="throttlewrap"><div class="throttle" id="throttle"><div class="throttle-fill" id="throttleFill"></div><div class="throttle-knob" id="throttleKnob"></div></div><div class="throttle-copy"><strong id="throttlePct">0%</strong><p>Drag upward to increase engine speed. Drag down to reduce throttle.</p></div></div></section>
 <section class="card"><div class="cardhead"><h2>TRANSMISSION</h2><span class="tag">6-SPEED</span></div><div class="gears" id="gears"><button class="gear selected">N</button><button class="gear">1</button><button class="gear">2</button><button class="gear">3</button><button class="gear">4</button><button class="gear">5</button></div></section>
 <section class="card parts-card"><div class="cardhead"><h2>ENGINE COMPONENTS</h2><span class="tag">4 CYLINDER</span></div><div class="parts"><div class="part"><i class="dot"></i>Engine block</div><div class="part"><i class="dot"></i>Crankshaft</div><div class="part"><i class="dot"></i>4 pistons</div><div class="part"><i class="dot"></i>4 connecting rods</div><div class="part"><i class="dot"></i>DOHC camshafts</div><div class="part"><i class="dot"></i>16 valves</div></div></section>
 </aside>
@@ -65,13 +65,20 @@ function rodBetween(a,b,r,material,parent=engine){const mid=new THREE.Vector3().
 const block=box(3.35,1.35,1.55,aluminum,engine,[0,0,0]);
 for(let x=-1.2;x<=1.21;x+=.8){box(.08,1.05,1.62,dark,engine,[x,0,0]);}
 const sump=box(2.9,.45,1.35,dark,engine,[0,-.92,0]);
+// Four unmistakable cylinder bores and bright liner rims
+for(let i=0;i<4;i++){
+ const x=-1.2+i*.8;
+ cyl(.315,.315,1.05,black,engine,[x,.02,0],[0,0,0],32);
+ const lip=mesh(new THREE.TorusGeometry(.292,.035,10,40),steel,engine,[x,.57,0]);
+ lip.rotation.x=Math.PI/2;
+}
 const head=box(3.45,.42,1.65,steel,engine,[0,.95,0]);
 const camCover=box(3.2,.22,1.25,red,engine,[0,1.28,0]);
 for(let z of [-.42,.42]){const shaft= new THREE.Group();shaft.position.set(0,1.44,z);engine.add(shaft);cyl(.12,.12,3.0,gold,shaft,[0,0,0],[0,0,Math.PI/2],20);for(let x=-1.2;x<=1.21;x+=.8)cyl(.2,.2,.13,steel,shaft,[x,0,0],[Math.PI/2,0,0],20);}
 const crank=new THREE.Group();engine.add(crank);
 const crankAxis=cyl(.12,.12,3.1,steel,crank,[0,-.5,0],[0,0,Math.PI/2]);
 const pistons=[],rods=[],throws=[];
-for(let i=0;i<4;i++){const x=-1.2+i*.8;const p=new THREE.Group();engine.add(p);p.position.set(x,0,0);const piston=mesh(new THREE.CylinderGeometry(.28,.28,.32,32),steel,p,[0,0,0]);piston.rotation.z=Math.PI/2;for(let yy of [-.1,0,.1]){const ring=mesh(new THREE.TorusGeometry(.28,.018,8,32),dark,p,[0,yy,0]);ring.rotation.x=Math.PI/2;}pistons.push(p);
+for(let i=0;i<4;i++){const x=-1.2+i*.8;const p=new THREE.Group();engine.add(p);p.position.set(x,0,0);const piston=mesh(new THREE.CylinderGeometry(.28,.28,.32,32),steel,p,[0,0,0]);// piston axis is vertical (the default cylinder axis)for(let yy of [-.1,0,.1]){const ring=mesh(new THREE.TorusGeometry(.28,.018,8,32),dark,p,[0,yy,0]);ring.rotation.x=Math.PI/2;}pistons.push(p);
 const r=rodBetween(new THREE.Vector3(x,0,0),new THREE.Vector3(x,-.7,0),.075,gold,engine);rods.push(r);
 const throwGroup=new THREE.Group();throwGroup.position.set(x,-.52,0);crank.add(throwGroup);cyl(.11,.11,.45,steel,throwGroup,[0,0,0],[Math.PI/2,0,0]);throws.push(throwGroup);
 }
@@ -98,7 +105,7 @@ $('sound').onclick=async()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'�
 document.querySelectorAll('.gear').forEach((b,i)=>b.onclick=()=>{gear=i;document.querySelectorAll('.gear').forEach(x=>x.classList.remove('selected'));b.classList.add('selected')});
 function updateEngine(dt){const desired=running?800+throttle*6200:0;target=desired;rpm+=(target-rpm)*(1-Math.exp(-dt*(running?2.2:3.8)));if(!running&&rpm<15)rpm=0;angle=(angle+rpm/60*360*dt)%360;
 const rad=angle*Math.PI/180;
-for(let i=0;i<4;i++){const phase=rad+i*Math.PI;const crankR=.34,rodL=.92;const y=-(crankR*Math.cos(phase)+Math.sqrt(rodL*rodL-crankR*crankR*Math.sin(phase)**2));pistons[i].position.y=y+.4;
+for(let i=0;i<4;i++){const phase=rad+i*Math.PI;const crankR=.34,rodL=.92;const y=-(crankR*Math.cos(phase)+Math.sqrt(rodL*rodL-crankR*crankR*Math.sin(phase)**2));pistons[i].position.y=y+.9;
 const crankX=-1.2+i*.8;const crankY=-.52-crankR*Math.cos(phase);const pistonY=y+.4-.1;const a=new THREE.Vector3(crankX,pistonY,0),b=new THREE.Vector3(crankX,crankY,0);const dir=new THREE.Vector3().subVectors(b,a);rods[i].position.copy(a).add(b).multiplyScalar(.5);rods[i].scale.y=dir.length()/.92;rods[i].quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());throws[i].rotation.z=phase;}
 crank.rotation.x=rad;flywheel.rotation.x=rad;
 if(exploded){head.position.y=1.65;camCover.position.y=1.95;intake.position.z=1.35;exhaust.position.z=-1.3}else{head.position.y=.95;camCover.position.y=1.28;intake.position.z=1.05;exhaust.position.z=-1.02}
